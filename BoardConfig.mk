@@ -19,9 +19,10 @@ include device/xiaomi/msm8998-common/BoardConfigCommon.mk
 
 DEVICE_PATH := device/xiaomi/sagit
 
-# The locally supplied 4.19 kernel has three appended DTBs; see README.md.
+# Local LineageOS 24.0 Image.gz with its three appended DTBs.
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb
 TARGET_FORCE_PREBUILT_KERNEL := true
+# Use userspace headers exported from the donor kernel without building Kbuild.
 UWU_PREEXPORTED_UAPI := true
 BOARD_BOOT_HEADER_VERSION := 0
 BOARD_RECOVERY_MKBOOTIMG_ARGS += --header_version 0
