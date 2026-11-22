@@ -95,4 +95,12 @@
 
     <!-- Whether device supports double tap to wake -->
     <bool name="config_supportDoubleTapWake">true</bool>
+
+    <!-- The legacy QTI pickup trigger is available, but can fire while face-up on a desk. -->
+    <bool name="config_dozePulsePickup">true</bool>
+    <bool name="config_dozePickupGestureEnabled">false</bool>
+
+    <!-- Ambient Display is opt-in. Pulses use the LCD's normal ON state;
+         do not advertise a low-power always-on mode. -->
+    <bool name="config_dozeEnabled">false</bool>
 </resources>

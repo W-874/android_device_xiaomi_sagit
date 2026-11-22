@@ -28,4 +28,7 @@
          far break points. A sensor value less than this is considered "near". -->
     <item name="proximity_sensor_threshold" translatable="false" format="float" type="dimen">5</item>
 
+    <!-- The QTI pickup sensor can repeatedly fire while sagit lies flat. -->
+    <bool name="doze_pickup_require_tilt">true</bool>
+
 </resources>
