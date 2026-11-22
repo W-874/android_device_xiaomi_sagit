@@ -19,4 +19,6 @@
 <resources>
     <!-- Default access point SSID used for tethering -->
     <string name="wifi_tether_configure_ssid_default" translatable="false">MI 6</string>
+
+    <bool name="config_wifiMultiStaLocalOnlyConcurrencyEnabled">true</bool>
 </resources>

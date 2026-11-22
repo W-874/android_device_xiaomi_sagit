@@ -21,6 +21,13 @@ Battery | Non-removable Li-Po 3350 mAh (QC 3.0)
 Display | 1080 x 1920 pixels, 5.15 inches (~428 ppi pixel density)
 Camera  | Dual 12 MP, f/1.8, phase detection autofocus, dual-LED (dual tone) flash
 
+## Wi-Fi concurrency
+
+The device overlay enables local-only STA+STA so a Quick Share hotspot can use
+a second Wi-Fi client interface when the HAL can allocate one. Validate by
+completing a hotspot-mode transfer while the primary interface stays associated
+with the original access point.
+
 ## Device picture
 
 ![Xiaomi Mi 6](http://i8.mifile.cn/a1/pms_1492571518.47778002!560x560.jpg "Xiaomi Mi 6 in black")
