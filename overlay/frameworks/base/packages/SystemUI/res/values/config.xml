@@ -31,4 +31,8 @@
     <!-- The QTI pickup sensor can repeatedly fire while sagit lies flat. -->
     <bool name="doze_pickup_require_tilt">true</bool>
 
+    <!-- Match the phone QS panel's 16dp start; the end already reserves the privacy dot inset. -->
+    <dimen name="status_bar_padding_start">16dp</dimen>
+    <dimen name="status_bar_padding_end">0dp</dimen>
+
 </resources>
