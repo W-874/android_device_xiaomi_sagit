@@ -14,5 +14,5 @@
 # limitations under the License.
 #
 
-PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_sagit.mk
+PRODUCT_MAKEFILES := $(LOCAL_DIR)/uwu_sagit.mk
+COMMON_LUNCH_CHOICES := uwu_sagit-cp2a-userdebug
