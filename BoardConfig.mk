@@ -19,8 +19,12 @@ include device/xiaomi/msm8998-common/BoardConfigCommon.mk
 
 DEVICE_PATH := device/xiaomi/sagit
 
-# Kernel
-TARGET_KERNEL_CONFIG += vendor/xiaomi/sagit.config
+# The locally supplied 4.19 kernel has three appended DTBs; see README.md.
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb
+TARGET_FORCE_PREBUILT_KERNEL := true
+UWU_PREEXPORTED_UAPI := true
+BOARD_BOOT_HEADER_VERSION := 0
+BOARD_RECOVERY_MKBOOTIMG_ARGS += --header_version 0
 
 # Assert
 TARGET_OTA_ASSERT_DEVICE := sagit
