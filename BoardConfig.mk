@@ -19,10 +19,10 @@ include device/xiaomi/msm8998-common/BoardConfigCommon.mk
 
 DEVICE_PATH := device/xiaomi/sagit
 
-# Local LineageOS 24.0 Image.gz with its three appended DTBs.
-TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb
-TARGET_FORCE_PREBUILT_KERNEL := true
-# Use userspace headers exported from the donor kernel without building Kbuild.
+TARGET_KERNEL_CONFIG += vendor/xiaomi/sagit.config
+TARGET_KERNEL_CLANG_VERSION := r596125
+TARGET_KERNEL_ADDITIONAL_FLAGS += LLVM=1 LLVM_IAS=1
+# Keep the Android vendor UAPI inputs unchanged when rebuilding the kernel.
 UWU_PREEXPORTED_UAPI := true
 BOARD_BOOT_HEADER_VERSION := 0
 BOARD_RECOVERY_MKBOOTIMG_ARGS += --header_version 0
