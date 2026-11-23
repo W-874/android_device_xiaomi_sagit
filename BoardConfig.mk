@@ -27,6 +27,18 @@ UWU_PREEXPORTED_UAPI := true
 BOARD_BOOT_HEADER_VERSION := 0
 BOARD_RECOVERY_MKBOOTIMG_ARGS += --header_version 0
 
+# SkyWard's host entry stages the compiled service in this dedicated output
+# tree before Kati enumerates the recovery overlay and its dependencies.
+ifeq ($(SKYWARD_SAGIT_RECOVERY),true)
+ifneq ($(OUT_DIR),out-skyward-sagit)
+$(error SkyWard recovery requires its own OUT_DIR=out-skyward-sagit)
+endif
+TARGET_RECOVERY_DEVICE_DIRS += $(DEVICE_PATH) $(OUT_DIR)/skyward-device
+ifeq ($(wildcard $(OUT_DIR)/skyward-device/recovery/root/system/bin/recovery),)
+$(error Run SkyWard's build-sagit-recovery.sh to compile and stage recovery first)
+endif
+endif
+
 # Assert
 TARGET_OTA_ASSERT_DEVICE := sagit
 
