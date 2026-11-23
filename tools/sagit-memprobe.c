@@ -18,7 +18,7 @@
  *   aarch64-linux-android24-clang -std=c11 -O2 -Wall -Wextra -pthread \
  *       tools/sagit-memprobe.c -o sagit-memprobe
  *   adb push sagit-memprobe /data/local/tmp/
- *   adb shell 'taskset 0xf0 /data/local/tmp/sagit-memprobe --mode chase \
+ *   adb shell 'taskset f0 /data/local/tmp/sagit-memprobe --mode chase \
  *       --size-kib 32768 --reps 50' > chase.csv
  */
 
