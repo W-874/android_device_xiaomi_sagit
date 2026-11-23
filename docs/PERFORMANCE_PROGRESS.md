@@ -10,8 +10,9 @@ See [scheduler and donor ledger](SAGIT_SCHEDULER_RESEARCH.md) and [previous tria
 | A | `e7195afb1d21` | `71c853bf80a64d3d740885aa17f25e76ffae334f198eb07a8749b0ee5f3e0731` | `controlled-A-boot.img`; limited build passed. |
 | B | original 6 patches, `b2d88022b9c7` | `bc7cd1d91faf6c438da03f16692a4301644cca8bdb5fe2e70c1f3c383d048c64` | Preserved previous boot and partial trace. Hot, early boot; inadmissible for steady comparison. |
 | C | `e93ffa976a` + `2689e07942` on A, branch `perf/sagit-scheduler-controlled` | `331435a089777483ce6562fc3caeef4db347adfb156fbb3ca3126a0a0c6602fd` | `controlled-C-boot.img`; limited build passed. |
+| D | `e93ffa976a` on A, branch `perf/sagit-uclamp-control` | `2d5a4ce7258c84a2ab9fe63883a2f01b57d1c0e6a75b9db491b6abee3d520f97` | `controlled-D-boot.img`; uclamp only. Limited build passed; not deployed. |
 
-A/C used the production kernel recipe, four jobs, cgroup memory high/max 11/14 GiB, 256 MiB swap. Header v0 uses original boot parameters; kernel and original ramdisk compared byte-for-byte after unpacking each image. C does not include the 6 trial commits. To remove only the EAS change build `e93ffa976a`; to remove both build A. Never substitute a kernel checkout for full-partition rollback media.
+A/C/D used the production kernel recipe, four jobs, cgroup memory high/max 11/14 GiB, 256 MiB swap. Header v0 uses original boot parameters; kernel and original ramdisk compared byte-for-byte after unpacking each image. C and D do not include the six old trial commits. A versus D isolates uclamp; D versus C isolates the incremental EAS correction. Never substitute a kernel checkout for full-partition rollback media.
 
 ## Evidence and acceptance
 
@@ -21,6 +22,7 @@ A/C used the production kernel recipe, four jobs, cgroup memory high/max 11/14 G
 * `tools/sagit-memprobe.c`: compiled with NDK r29 Clang, `-O2 -std=c11 -pthread -Wall -Wextra -Werror`, exercised on the original phone. 32 MiB pointer chase on little-cluster mask `0f` returned 164.40–170.10 ns/load over six reps. This is a functional smoke test, not an A/C comparison. Copy reports payload MiB/s, not read+write bus traffic. Toybox taskset accepts plain hex (e.g. `f0`).
 * **Deployment safety:** both previous intentional ADB reboots triggered GSI BUG during modem shutdown, after 1.922 s on original and 1.403 s on B, before Android logged clean unmount completion. The boot/recovery partition backups protect those partitions, not user data lost across an unclean shutdown. Do not loop A/B/C reboots on this daily-use device until a verified safe shutdown path or a recoverable spare is available. No new kernel or vendor partition has been flashed in this series. Do not bypass init/thermal or suppress the GSI assertion to pass testing.
   At 8.355 s in `recovery.adkf5z/after-rollback-console-ramoops-0`, ext4 reports six orphan inodes deleted and recovery complete on sda17. At 10.578 s init mounts userdata as `/data`. This supports an unclean shutdown; it does not establish the loss of any user file.
+  Existing MSM8998 workaround `37cf293095d2` handles a cached NOT_ALLOCATED state at stop/reset/dealloc entry; `e6dedefdaf5d` cleans up that deallocation path. The captured fault is later, in the stop-completion wait. The console does not establish the channel's terminal hardware state. Neither existing patch justifies treating that timeout as a successful stop.
 
 ## DDR experiments on the original phone
 
