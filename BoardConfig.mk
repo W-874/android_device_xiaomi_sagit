@@ -20,6 +20,9 @@ include device/xiaomi/msm8998-common/BoardConfigCommon.mk
 DEVICE_PATH := device/xiaomi/sagit
 
 TARGET_KERNEL_CONFIG += vendor/xiaomi/sagit.config
+ifneq ($(SKYWARD_SAGIT_RECOVERY),true)
+TARGET_KERNEL_CONFIG += vendor/xiaomi/sagit-kernelsu.config
+endif
 TARGET_KERNEL_CLANG_VERSION := r596125
 TARGET_KERNEL_ADDITIONAL_FLAGS += LLVM=1 LLVM_IAS=1
 # Keep the Android vendor UAPI inputs unchanged when rebuilding the kernel.
