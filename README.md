@@ -28,6 +28,18 @@ a second Wi-Fi client interface when the HAL can allocate one. Validate by
 completing a hotspot-mode transfer while the primary interface stays associated
 with the original access point.
 
+## Prebuilt kernel
+
+`prebuilt/Image.gz-dtb` is based on `4.19.325-cip136-st20-perf-g1688d2a5a534`.
+It carries a five-instruction fix in A540's `a5xx_read_throttling_counters`
+(uncompressed offset `0x774de4`): clamp a negative `crc_more50 - idle_10`
+to zero before multiplying by three. This prevents a 32-bit wrap from
+inflating the reported GPU busy time. The tracepoint and all three DTBs are
+unchanged. When updating the prebuilt, retain the fix or use a kernel that
+widens the subtraction before clamping it.
+
+Patched SHA-256: `613fa9fe8dd99c6096c6f7da768938e5378afb5caebfce9e840d73cea1f124e0`.
+
 ## Device picture
 
 ![Xiaomi Mi 6](http://i8.mifile.cn/a1/pms_1492571518.47778002!560x560.jpg "Xiaomi Mi 6 in black")
