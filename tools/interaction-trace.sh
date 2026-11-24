@@ -21,6 +21,7 @@ trap 'exit 1' HUP INT TERM
 snapshot() {
     echo "STATE $1"
     su -c 'cat /proc/uptime /proc/pressure/memory /proc/swaps; grep -E "^(allocstall|pgscan_direct|pswpin |pswpout )" /proc/vmstat; for n in temp current_now voltage_now capacity status; do printf "%s " "$n"; cat "/sys/class/power_supply/battery/$n"; done; dumpsys android.hardware.power.IPower/default | grep -E "^(EXPENSIVE_RENDERING|INTERACTION|DISPLAY_UPDATE_IMMINENT)[[:space:]]"'
+    su -c 'for p in /sys/devices/system/cpu/cpufreq/policy{0,4}; do printf "%s max_khz " "$p"; cat "$p/scaling_max_freq"; done; for c in /sys/class/thermal/cooling_device*; do read -r level < "$c/cur_state" || continue; [ "$level" = 0 ] || echo "cooling $(cat "$c/type") $level"; done'
 }
 step() {
     name=$1; shift

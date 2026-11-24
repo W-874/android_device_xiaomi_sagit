@@ -29,17 +29,18 @@ centiseconds() { printf '%d.%02d' "$(( $1 / 100 ))" "$(( $1 % 100 ))"; }
 
 root_probe='
     set -e
-    echo @cpu
-    head -n 1 /proc/stat
     for resource in cpu memory io; do
         echo "@psi_$resource"
         cat "/proc/pressure/$resource"
     done
     echo @ps
-    exec ps -A -o PID,NAME
+    ps -A -o PID,NAME
+    echo @cpu_end
+    head -n 1 /proc/stat
 '
 probe() {
     timeout -k 1 "$(centiseconds "$1")" sh -ec '
+        echo @cpu_start; su -c "head -n 1 /proc/stat"
         echo @power; dumpsys -t 2 power
         echo @activity; dumpsys -t 2 activity activities
         echo @window; dumpsys -t 2 window displays
@@ -61,7 +62,7 @@ parse() {
             return value
         }
         function error(reason) { print "FAIL " reason > "/dev/stderr"; exit 1 }
-        /^@(power|activity|window|display|battery|cpu|psi_cpu|psi_memory|psi_io|ps)$/ {
+        /^@(power|activity|window|display|battery|cpu_start|cpu_end|psi_cpu|psi_memory|psi_io|ps)$/ {
             section = substr($0, 2)
             next
         }
@@ -93,14 +94,14 @@ parse() {
         section == "battery" && /^(AC|USB|Wireless|Dock) powered:/ { put($1, $3) }
         section == "battery" && /^status:/ { put("battery_status", $2) }
         section == "battery" && /^temperature:/ { put("temp", $2) }
-        section == "cpu" && $1 == "cpu" && NF >= 9 {
+        section ~ /^cpu_(start|end)$/ && $1 == "cpu" && NF >= 9 {
             total = 0
             for (i = 2; i <= 9; i++) {
                 if ($i !~ /^[0-9]+$/) invalid_cpu = 1
                 total += $i
             }
-            put("total", total)
-            put("idle", $5)
+            put(section "_total", total)
+            put(section "_idle", $5)
         }
         section ~ /^psi_/ && ($1 == "some" || $1 == "full") && $2 ~ /^avg10=/ {
             put(section "_" $1, substr($2, 7))
@@ -115,7 +116,7 @@ parse() {
         END {
             if (incomplete || mocked || invalid_cpu || ps_header != 1 || !processes)
                 error("incomplete probe, simulated battery, or invalid process/CPU data")
-            n = split("wake keyguard aod focus state mode_hz render_hz brightness AC USB Wireless Dock battery_status temp total idle psi_cpu_some psi_memory_some psi_memory_full psi_io_some psi_io_full", required, " ")
+            n = split("wake keyguard aod focus state mode_hz render_hz brightness AC USB Wireless Dock battery_status temp cpu_start_total cpu_start_idle cpu_end_total cpu_end_idle psi_cpu_some psi_memory_some psi_memory_full psi_io_some psi_io_full", required, " ")
             for (i = 1; i <= n; i++) {
                 key = required[i]
                 if (seen[key] != 1 || data[key] == "") error("missing or ambiguous " key)
@@ -141,9 +142,12 @@ parse() {
             }
             if (power == "") power = "none"
 
-            # Exclude guest ticks (already counted in user/nice); iowait is not idle.
-            dt = data["total"] - prev_total
-            di = data["idle"] - prev_idle
+            # Measure from the end of the last probe to the start of this one.
+            dt = data["cpu_start_total"] - prev_total
+            di = data["cpu_start_idle"] - prev_idle
+            probe_dt = data["cpu_end_total"] - data["cpu_start_total"]
+            probe_di = data["cpu_end_idle"] - data["cpu_start_idle"]
+            if (probe_dt < 0 || probe_di < 0 || probe_di > probe_dt) error("invalid probe interval")
             busy_bp = prev_total != "" && dt > 0 && di >= 0 && di <= dt ? 10000 * (dt - di) / dt : -1
             reason = "ok"
             if (data["wake"] != "Awake") reason = "not_awake"
@@ -160,12 +164,12 @@ parse() {
             else if (dex) reason = "dex2oat"
             printf "%s %s %s %s %s %.0f %.0f %.3f" \
                    " %s %s %s %s %s %s %s" \
-                   " %s %s %s %s %s %d\n",
+                   " %s %s %s %s %s %d %.0f %.0f\n",
                 reason, data["temp"], power, data["battery_status"], data["brightness"],
-                data["total"], data["idle"], busy_bp, data["mode_hz"], data["render_hz"],
+                data["cpu_end_total"], data["cpu_end_idle"], busy_bp, data["mode_hz"], data["render_hz"],
                 data["wake"], data["state"], data["keyguard"], data["aod"], data["focus"],
                 data["psi_cpu_some"], data["psi_memory_some"], data["psi_memory_full"],
-                data["psi_io_some"], data["psi_io_full"], dex
+                data["psi_io_some"], data["psi_io_full"], dex, probe_dt, probe_dt - probe_di
         }
     '
 }
@@ -174,8 +178,10 @@ clock
 origin=$seconds
 deadline=$((now + timeout_s * 100))
 prev_total= prev_idle= prev_time=-1 steady_since=-1
-printf 'CONFIG target_dC=%s timeout_s=%s min_uptime_s=900 min_steady_s=120 interval_s=10 max_gap_s=15 temp_tolerance_dC=5 max_temp_span_dC=5 cpu_busy_pct_max=5 psi_avg10_pct_max=5,1,0.1,1,0.1 refresh_hz=59.9..60.1\n' "$target" "$timeout_s"
-echo 'COLUMNS uptime_s gap_cs streak_cs outcome temp_dC power battery_status brightness cpu_total_ticks cpu_idle_ticks cpu_busy_bp mode_hz render_hz wakefulness display keyguard aod focus psi_cpu_some psi_memory_some psi_memory_full psi_io_some psi_io_full dex2oat_count'
+# Battery readings on Sagit are quantized; a one-degree step isn't a throttle event.
+temp_tolerance=20
+printf 'CONFIG target_dC=%s timeout_s=%s min_uptime_s=900 min_steady_s=120 interval_s=10 max_gap_s=15 temp_tolerance_dC=%s max_temp_span_dC=%s cpu_busy_pct_max=5 psi_avg10_pct_max=5,1,0.1,1,0.1 refresh_hz=59.9..60.1\n' "$target" "$timeout_s" "$temp_tolerance" "$temp_tolerance"
+echo 'COLUMNS uptime_s gap_cs streak_cs outcome temp_dC power battery_status brightness cpu_end_total_ticks cpu_end_idle_ticks quiet_cpu_busy_bp mode_hz render_hz wakefulness display keyguard aod focus psi_cpu_some psi_memory_some psi_memory_full psi_io_some psi_io_full dex2oat_count probe_total_ticks probe_busy_ticks'
 while :; do
     budget=$((deadline - now))
     [ "$budget" -gt 0 ] || fail 'timeout before a steady window'
@@ -194,13 +200,13 @@ EOF
     if [ "$reason" = ok ]; then
         if [ "$seconds" -lt 900 ]; then reason=boot_age
         elif [ "$gap" -le 0 ] || [ "$gap" -gt 1500 ]; then reason=sample_gap
-        elif [ "$temp" -lt "$((target - 5))" ] || [ "$temp" -gt "$((target + 5))" ]; then reason=temperature
+        elif [ "$temp" -lt "$((target - temp_tolerance))" ] || [ "$temp" -gt "$((target + temp_tolerance))" ]; then reason=temperature
         fi
     fi
     if [ "$reason" = ok ] && [ "$steady_since" -ge 0 ]; then
         [ "$temp" -ge "$low" ] || low=$temp
         [ "$temp" -le "$high" ] || high=$temp
-        if [ "$((high - low))" -gt 5 ]; then reason=temp_span
+        if [ "$((high - low))" -gt "$temp_tolerance" ]; then reason=temp_span
         elif [ "$signature" != "$steady_signature" ]; then reason=power_or_brightness_change
         fi
     fi
