@@ -64,3 +64,15 @@ After the owner confirmed an external backup, the phone's original boot and reco
 | ADB reboot, same entry as the two original failures | `77ca9d52-8a0b-4690-b193-a4d54547e1be` | `reboot,shell`; boot complete, pstore empty, no sda17 recovery/orphan message. Raw result: `gsi-adb-reboot-result.log`. |
 
 LTE registration, loaded SIM and a global IPv6 address on `rmnet_data1` returned after the normal reboot and cold start. Mobile data was disabled before the test; the owner authorized power cycling but not enabling mobile data, so a payload transfer was not tested. These are bounded shutdown passes, not proof of radio data-plane correctness or indefinite stability. Resume scheduling comparisons only with this GSI patch common to all arms; the original unpatched comparison images above remain historical artifacts.
+
+### Comparators with identical GSI handling
+
+The previously built A/B/C images do not contain the shutdown fix. Use `controlled-protected-{A,B,C}-boot.img` for subsequent comparisons. Each branch adds the same GSI source change to its unmodified comparator and uses the same build and ramdisk verification procedure.
+
+| Arm | Kernel commit | Boot SHA-256 |
+|---|---|---|
+| A: source control + GSI | `2e4de8a998` | `eb433da85016fde019e0cfc6c8a56ecac9321c5877796277c987934e65bdd25e` |
+| B: six candidates + GSI | `e571b81158` | `45e1d668f8ea06b755900be2e07d5b6a7c28b1f68869b6f59028d88ee9a6a8cf` |
+| C: uclamp and EAS corrections + GSI | `77eabf6922` | `f77f53bcbd881682b2c2fbc304c529502f57aed23d28c210207fdb6a0efd79ce` |
+
+A was written and read back, then booted (`reboot,`, boot ID `ab203798-76f6-4d49-b22d-6d667c65b455`). Its initial admission session lost ADB before uptime reached 90 s. Reconnection returned the same boot ID. Keep `protected-A-gate.log` as an interrupted attempt; do not count it as either a kernel panic or a performance sample.
