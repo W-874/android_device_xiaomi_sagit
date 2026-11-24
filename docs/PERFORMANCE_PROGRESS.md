@@ -76,3 +76,11 @@ The previously built A/B/C images do not contain the shutdown fix. Use `controll
 | C: uclamp and EAS corrections + GSI | `77eabf6922` | `f77f53bcbd881682b2c2fbc304c529502f57aed23d28c210207fdb6a0efd79ce` |
 
 A was written and read back, then booted (`reboot,`, boot ID `ab203798-76f6-4d49-b22d-6d667c65b455`). Its initial admission session lost ADB before uptime reached 90 s. Reconnection returned the same boot ID. Keep `protected-A-gate.log` as an interrupted attempt; do not count it as either a kernel panic or a performance sample.
+
+### B boot warnings (testing paused)
+
+The last confirmed running B kernel was `4.19.325-cip136-st20-perf-ge571b81158b8`. In boot `ca0957c5-4f97-4e3a-87fd-6cfef2766399` the boot animation finished at 36.799 s; the uclamp warning at 42.935 s and memcg LRU warning at 60.373 s both followed it. These timestamps do not diagnose the earlier first-screen delay. No steady A/B/C performance result follows from this boot.
+
+Branch `fix/sagit-B-boot-warnings` keeps the GSI fix and the six original B candidates. `ca701a785e` carries the upstream uclamp reaccounting correction from C without importing its EAS change. `64834cbc13` restores the anonymous userfaultfd page charge before LRU insertion and PTE publication; shmem keeps its existing charge path. The negative active-anon count was detected at page release, so the stack alone cannot identify how that particular page was inserted. Both warnings remain enabled.
+
+Combined build passed. `controlled-B-warnings-boot.img` contains kernel `4.19.325-cip136-st20-perf-g64834cbc1342`, SHA-256 `638178ba25064a21c55f65fc5dc8cd8c671389e3f0e63c1cec5983e1d40cb590`. Kernel and original ramdisk matched after unpacking. This image was **not deployed**. A reboot of unmodified B cannot validate either fix. The GSI-only restart and cold-start results above remain valid; a cellular payload transfer was not authorized or tested. Scheduler comparisons resumed on protected A and were paused on B; C has no comparable device result.
