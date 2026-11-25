@@ -31,9 +31,10 @@ with the original access point.
 ## Kernel sources
 
 Boot and recovery build `Image.gz-dtb` from `kernel/xiaomi/msm8998`.
-The workspace's `sagit-kernel.xml` local manifest pins the maintainer's
-`1688d2a5a534` base plus the A540 throttle-counter fix and the built-in
-[backslashxx KernelSU driver](https://github.com/backslashxx/KernelSU/tree/9a02a5c1e552fb21cdb505c3c0428901eca43848/kernel).
+The workspace manifest selects the maintainer's MSM8998 kernel. It vendors the
+[backslashxx KernelSU driver snapshot](https://github.com/W-874/KernelSU-backslashxx/tree/527c5665dc146016f80d834ca8543e63b97ad490/kernel)
+from original commit `9a02a5c1e552fb21cdb505c3c0428901eca43848`.
+No KernelSU submodule, setup script or network fetch is needed to build sagit.
 The normal `uwu_sagit` build adds `vendor/xiaomi/sagit-kernelsu.config`,
 so full OTAs include KernelSU in `boot.img`. KernelSU ADB root and
 unconditional shell `su` are disabled; the Manager app is not bundled.
