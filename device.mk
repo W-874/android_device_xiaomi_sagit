@@ -22,6 +22,20 @@ DEVICE_PACKAGE_OVERLAYS += \
 # Inherit from msm8998-common
 $(call inherit-product, device/xiaomi/msm8998-common/msm8998.mk)
 
+# AOSP mmd owns swap setup and maintenance after boot completion.
+# 6 GiB is logical swap capacity; no flash backing device is allocated.
+PRODUCT_SYSTEM_PROPERTIES += \
+    mmd.zram.enabled=true \
+    mmd.zram.num_devices=1 \
+    mmd.zram.size=6442450944 \
+    mmd.zram.comp_algorithm=lz4 \
+    mmd.zram.recompression.enabled=true \
+    mmd.zram.recompression.algorithm=zstd \
+    mmd.zram.recompression.huge.enabled=false \
+    mmd.zram.writeback.enabled=false \
+    mm.zram.maintenance.require_device_idle=true \
+    mm.zram.maintenance.require_battery_not_low=true
+
 # Permissions
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.consumerir.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.consumerir.xml

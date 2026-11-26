@@ -46,6 +46,25 @@ use it. It contains the equivalent A540 fix on the original donor binary.
 
 Backup SHA-256: `613fa9fe8dd99c6096c6f7da768938e5378afb5caebfce9e840d73cea1f124e0`.
 
+## Compressed swap
+
+On `uwu_sagit-cp2a`, AOSP mmd is the only swap setup and maintenance
+service. It configures one 6 GiB logical ZRAM device with LZ4 and uses
+Zstandard to recompress cold pages in the idle maintenance job. The 6 GiB
+capacity is not preallocated physical memory. Flash writeback has no
+backing device by default. Other msm8998 products still package the legacy
+swap init action.
+
+The driver adapts the [Linux v6.12 ZRAM algorithms and sysfs ABI](https://github.com/torvalds/linux/blob/v6.12/drivers/block/zram/zram_drv.c)
+to the 4.19 crypto, block and zsmalloc interfaces. Each replacement must save
+a zsmalloc size class; if it cannot allocate, the original object remains
+readable. Vendor deduplication remains available on devices without a
+secondary compressor. Software LZ4/LZ4HC, LZO/LZO-RLE and Zstandard use the
+kernel's existing crypto backends. The local AOSP mmd ABI is from
+`platform/system/memory/mmd` commit `cf66bc31a4002e6f786da7c5a45e4088d19530ed`.
+Periodic uncompressed writeback is available when explicitly configured;
+Android's optional per-process compressed-writeback ioctl is not exposed.
+
 ## Device picture
 
 ![Xiaomi Mi 6](http://i8.mifile.cn/a1/pms_1492571518.47778002!560x560.jpg "Xiaomi Mi 6 in black")
