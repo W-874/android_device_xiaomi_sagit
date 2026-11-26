@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Sagit: policy0 is the efficiency cluster, policy4 the performance cluster.
-     The performance mask is discovered from related_cpus and cpu_capacity at boot.
-     The Power HAL's AX_DRAGONITE_* actions own the actual node values. -->
+<!-- cpuPolicies is retained for older framework builds. New builds select placement
+     policies in ax_kernel_manager.xml. Power HAL owns AX_DRAGONITE_* node values. -->
 <dragonite cpuPolicies="0,4">
     <scene id="1" name="cold-launch" level="heavy" durationMs="900" />
     <scene id="2" name="launcher-animation" level="light" durationMs="320" placeUi="true" />

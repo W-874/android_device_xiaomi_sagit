@@ -79,11 +79,19 @@ The SystemServer worker coalesces overlapping leases by strength and resumes
 the weaker lease when the stronger one ends. Only MSM8998 libperfmgr writes the
 shared uclamp and frequency nodes. Dragonite's light and heavy votes use existing
 1.1328 and 1.4976 GHz big-cluster floors; base clock ceilings, sustained mode,
-thermal limits and the existing GPU and DDR policy are retained. Dragonite reads
-policy0 and policy4 topology, then can temporarily narrow the active SystemUI
-or Quickstep main/RenderThread affinity to the eligible high-capacity CPUs.
+thermal limits and the existing GPU and DDR policy are retained. The read-only
+`/system_ext/etc/ax_kernel_manager.xml` adopts Axion's `kernel-manager` CPU
+configuration, with `uiPlacement="true"` selecting Sagit's performance policy.
+The framework reads its `related_cpus` mask. If the policy or sysfs node is
+unavailable, boosts still work and Android keeps control of thread placement.
+Neither the XML nor the framework changes a governor or writes to sysfs.
 Ordinary app processes are not pinned by a launch request. ART's existing batch
 callback defers background dexopt during phone calls without adding another job.
+
+A client Binder death releases its outstanding scene leases. Releasing the
+longest of several same-strength leases shortens the HAL vote rather than
+extending it: libperfmgr only extends a repeated hint, so Dragonite cancels that
+hint before reissuing it with the remaining deadline.
 
 Inspect active leases with `adb shell dumpsys activity axdragonite`. Global
 settings `ax_dragonite_enabled`, `ax_dragonite_affinity`, and

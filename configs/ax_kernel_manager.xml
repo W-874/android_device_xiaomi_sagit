@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- CPU policy paths use Axion's kernel-manager schema. uiPlacement is read-only. -->
+<kernel-manager>
+    <cpu id="little" group="Little cluster"
+         path="/sys/devices/system/cpu/cpufreq/policy0" />
+    <cpu id="big" group="Big cluster" uiPlacement="true"
+         path="/sys/devices/system/cpu/cpufreq/policy4" />
+</kernel-manager>

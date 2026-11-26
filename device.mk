@@ -35,9 +35,10 @@ PRODUCT_SYSTEM_PROPERTIES += \
     mmd.zram.writeback.enabled=false \
     mm.zram.maintenance.require_device_idle=true \
     mm.zram.maintenance.require_battery_not_low=true
-# Scene policy; CPU, GPU and DDR votes still go through the msm8998 Power HAL.
+# Scene and read-only CPU topology policy; shared node writes stay in Power HAL.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/ax_dragonite.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/ax_dragonite.xml
+    $(LOCAL_PATH)/configs/ax_dragonite.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/ax_dragonite.xml \
+    $(LOCAL_PATH)/configs/ax_kernel_manager.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/ax_kernel_manager.xml
 
 # Permissions
 PRODUCT_COPY_FILES += \
