@@ -3,19 +3,22 @@
 <!-- cpuPolicies is retained for older framework builds. New builds select placement
      policies in ax_kernel_manager.xml. Power HAL owns AX_DRAGONITE_* node values. -->
 <dragonite cpuPolicies="0,4">
-    <scene id="1" name="cold-launch" level="heavy" durationMs="900" />
+    <scene id="1" name="cold-launch" level="heavy" durationMs="900"
+           limitCameraCpuset="true" />
     <scene id="2" name="launcher-animation" level="light" durationMs="320"
            placeUi="true" gpuProfile="rendering" />
     <scene id="5" name="wake" level="light" durationMs="300" placeUi="true" />
-    <scene id="100" name="shade" level="light" durationMs="280" placeUi="true" />
+    <scene id="100" name="shade" level="light" durationMs="280" placeUi="true"
+           limitCameraCpuset="true" />
     <scene id="101" name="unlock" level="heavy" durationMs="480"
-           placeUi="true" gpuProfile="rendering" />
+           placeUi="true" gpuProfile="rendering" limitCameraCpuset="true" />
     <scene id="102" name="systemui-animation" level="light" durationMs="260"
            placeUi="true" gpuProfile="rendering" />
     <scene id="103" name="warm-launch" level="light" durationMs="420" />
     <scene id="104" name="rotation" level="light" durationMs="320" gpuProfile="rendering" />
     <scene id="201" name="camera-launch" level="heavy" durationMs="800" />
-    <scene id="300" name="game-loading" level="heavy" durationMs="640" />
+    <scene id="300" name="game-loading" level="heavy" durationMs="640"
+           placeGameThreads="true" />
     <scene id="500" name="fling" level="light" durationMs="360" />
     <scene id="501" name="quick-switch" level="light" durationMs="320"
            placeUi="true" gpuProfile="rendering" />

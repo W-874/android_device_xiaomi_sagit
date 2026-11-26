@@ -102,7 +102,7 @@ longest of several same-strength leases shortens the HAL vote rather than
 extending it: libperfmgr only extends a repeated hint, so Dragonite cancels that
 hint before reissuing it with the remaining deadline.
 
-Inspect active leases and both HAL votes with `adb shell dumpsys activity axdragonite`. Global
+Inspect active leases and HAL votes with `adb shell dumpsys activity axdragonite`. Global
 settings `ax_dragonite_enabled`, `ax_dragonite_affinity`, and
 `ax_dexopt_guard_enabled` default to 1; a value of 0 disables the named feature.
 `ax_dragonite_realtime` defaults to 0. Setting it to 1 permits one 48 ms priority-1
@@ -110,11 +110,25 @@ SCHED_RR request on the main thread per overlapping heavy UI lease window;
 leave it off until device testing confirms restore and RT behavior. Capture
 `AxDragonite level` and `AxDragonite leases` with the Perfetto `power` category.
 
-This does not import upstream's independent raw GPU/governor writers, alternate
-freezer/cpuset hierarchy, or SurfaceFlinger private transaction. Those need an
-explicit owner arbitration contract; the current HAL and CachedAppOptimizer
-remain authoritative. The port does not substitute Axion memory reclamation,
-compensate dexopt jobs, or Axion platform UI features for their uwuAOSP owners.
+Cold launch, shade and unlock vote to narrow the camera-daemon cpuset for the
+remaining scene while the camera is idle. CAMERA_LAUNCH and CAMERA_STREAMING
+outrank that vote on the same libperfmgr node. The little cluster's first two
+CPUs are the SDK's 4+4 little-min policy and already form Sagit's background
+cpuset. No service moves camera processes between cgroups.
+
+During a performance-mode game's authenticated loading lease, Dragonite
+places named render threads on the configured big policy and named workers on
+the little policy, within each thread's allowed CPUs. UI placement wins if both
+request the same process. Dragonite discovers newly started named threads only
+during the lease and restores the original masks as it releases them.
+
+The pinned SDK's cold-launch background mask would widen Sagit's existing
+background cpuset. Its top-app mask would move every top-app task to the little
+cluster, including threads with active big-core UI placement here. Neither group
+is rewritten. The SDK declares CPU share and private compositor transactions but
+does not request them from its scene table. This port does not import a private
+SurfaceFlinger transaction, a second raw GPU/governor writer, an alternate
+freezer, Axion memory reclamation, or platform UI features.
 
 ## Device picture
 
