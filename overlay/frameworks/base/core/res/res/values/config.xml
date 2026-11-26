@@ -106,4 +106,6 @@
     <!-- Ambient Display is opt-in. Pulses use the LCD's normal ON state;
          do not advertise a low-power always-on mode. -->
     <bool name="config_dozeEnabled">false</bool>
+
+    <bool name="config_axMemoryPolicyEnabledByDefault">true</bool>
 </resources>
