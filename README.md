@@ -79,7 +79,7 @@ The SystemServer worker coalesces overlapping leases by strength and resumes
 the weaker lease when the stronger one ends. Only MSM8998 libperfmgr writes the
 shared uclamp and frequency nodes. Dragonite's light and heavy votes use existing
 1.1328 and 1.4976 GHz big-cluster floors; base clock ceilings, sustained mode,
-thermal limits and the existing GPU and DDR policy are retained. The read-only
+thermal limits and the existing DDR policy are retained. The read-only
 `/system_ext/etc/ax_kernel_manager.xml` adopts Axion's `kernel-manager` CPU
 configuration, with `uiPlacement="true"` selecting Sagit's performance policy.
 The framework reads its `related_cpus` mask. If the policy or sysfs node is
@@ -88,12 +88,21 @@ Neither the XML nor the framework changes a governor or writes to sysfs.
 Ordinary app processes are not pinned by a launch request. ART's existing batch
 callback defers background dexopt during phone calls without adding another job.
 
+Sagit opts specific UI scenes into `gpuProfile="rendering"`. The same worker
+votes a 414 MHz GPU floor through MSM8998 libperfmgr's existing `GPUMinFreq`
+node for the longest remaining rendering lease, independently of the CPU
+vote. The HAL arbitrates this against existing GPU hints; releasing it falls
+back to the other active hint or the normal 257 MHz floor. Sustained mode
+cancels and masks this rendering hint. No ceiling, thermal control, governor,
+or force-on setting is changed. A HAL without the rendering hint still gets
+the CPU votes.
+
 A client Binder death releases its outstanding scene leases. Releasing the
 longest of several same-strength leases shortens the HAL vote rather than
 extending it: libperfmgr only extends a repeated hint, so Dragonite cancels that
 hint before reissuing it with the remaining deadline.
 
-Inspect active leases with `adb shell dumpsys activity axdragonite`. Global
+Inspect active leases and both HAL votes with `adb shell dumpsys activity axdragonite`. Global
 settings `ax_dragonite_enabled`, `ax_dragonite_affinity`, and
 `ax_dexopt_guard_enabled` default to 1; a value of 0 disables the named feature.
 `ax_dragonite_realtime` defaults to 0. Setting it to 1 permits one 48 ms priority-1
