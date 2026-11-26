@@ -35,6 +35,10 @@ PRODUCT_SYSTEM_PROPERTIES += \
     mmd.zram.writeback.enabled=false \
     mm.zram.maintenance.require_device_idle=true \
     mm.zram.maintenance.require_battery_not_low=true
+
+# No boot trigger: this operator command is absent from user builds.
+PRODUCT_PACKAGES_DEBUG += sagit-damon
+
 # Scene and read-only CPU topology policy; shared node writes stay in Power HAL.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/ax_dragonite.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/ax_dragonite.xml \
