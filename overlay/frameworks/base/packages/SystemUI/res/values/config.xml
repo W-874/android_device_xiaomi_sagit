@@ -28,8 +28,12 @@
          far break points. A sensor value less than this is considered "near". -->
     <item name="proximity_sensor_threshold" translatable="false" format="float" type="dimen">5</item>
 
-    <!-- The QTI pickup sensor can repeatedly fire while sagit lies flat. -->
-    <bool name="doze_pickup_require_tilt">true</bool>
+    <!-- QTI pickup is a late, noisy candidate. Confirm against batched ICM20690 history. -->
+    <bool name="doze_pickup_motion_history">true</bool>
+    <integer name="doze_pickup_history_hz">25</integer>
+    <integer name="doze_pickup_batch_ms">2000</integer>
+    <integer name="doze_pickup_tilt_degrees">13</integer>
+    <integer name="doze_pickup_acceleration_mm_s2">750</integer>
 
     <!-- Match the phone QS panel's 16dp start; the end already reserves the privacy dot inset. -->
     <dimen name="status_bar_padding_start">16dp</dimen>
