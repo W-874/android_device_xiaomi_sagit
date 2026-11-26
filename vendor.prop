@@ -2,5 +2,8 @@
 persist.vendor.dualcam.lpm.enable=1
 vendor.camera.aux.packageexcludelist=org.telegram.messenger,org.thunderdog.challegram,us.zoom.videomeetings
 
+# Display
+debug.renderengine.blur_algorithm=glass
+
 # Fingerprint
 persist.vendor.fingerprint.type=home
