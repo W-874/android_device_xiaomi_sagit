@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Sagit: policy0 is the efficiency cluster, policy4 the performance cluster.
+     The performance mask is discovered from related_cpus and cpu_capacity at boot.
+     The Power HAL's AX_DRAGONITE_* actions own the actual node values. -->
+<dragonite cpuPolicies="0,4">
+    <scene id="1" name="cold-launch" level="heavy" durationMs="900" />
+    <scene id="2" name="launcher-animation" level="light" durationMs="320" placeUi="true" />
+    <scene id="5" name="wake" level="light" durationMs="300" placeUi="true" />
+    <scene id="100" name="shade" level="light" durationMs="280" placeUi="true" />
+    <scene id="101" name="unlock" level="heavy" durationMs="480" placeUi="true" />
+    <scene id="102" name="systemui-animation" level="light" durationMs="260" placeUi="true" />
+    <scene id="103" name="warm-launch" level="light" durationMs="420" />
+    <scene id="104" name="rotation" level="light" durationMs="320" />
+    <scene id="201" name="camera-launch" level="heavy" durationMs="800" />
+    <scene id="300" name="game-loading" level="heavy" durationMs="640" />
+    <scene id="500" name="fling" level="light" durationMs="360" />
+    <scene id="501" name="quick-switch" level="light" durationMs="320" placeUi="true" />
+    <scene id="502" name="gesture" level="light" durationMs="260" placeUi="true" />
+    <scene id="503" name="quick-settings" level="heavy" durationMs="280" placeUi="true" />
+    <scene id="504" name="notification-scroll" level="light" durationMs="260" placeUi="true" />
+    <scene id="505" name="biometric" level="heavy" durationMs="420" placeUi="true" />
+    <scene id="506" name="doze-transition" level="light" durationMs="240" placeUi="true" />
+    <scene id="507" name="volume-dialog" level="light" durationMs="260" placeUi="true" />
+    <scene id="508" name="shade-fling" level="light" durationMs="360" placeUi="true" />
+</dragonite>

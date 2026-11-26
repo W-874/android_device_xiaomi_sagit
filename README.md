@@ -65,6 +65,40 @@ kernel's existing crypto backends. The local AOSP mmd ABI is from
 Periodic uncompressed writeback is available when explicitly configured;
 Android's optional per-process compressed-writeback ioctl is not exposed.
 
+## Axion scene performance
+
+The Sagit product installs `configs/ax_dragonite.xml`. The adaptation follows
+the [Axion manifest](https://github.com/AxionAOSP/android/blob/6c9511920c8ca6202f4354c6eb9af1ee73ad9184/snippets/axion.xml),
+[SDK](https://github.com/AxionAOSP/android_axion_sdk/tree/7f12002f4b24fb6f6cfd02b6b73a11f5e118b897)
+(`ax_dragonite`, `ax_km_server`, `ax_dexopt_server`) and
+[framework integration](https://github.com/AxionAOSP/android_frameworks_base/tree/2e6f9ee715d68fe1ba428c9f42417cfa2191458f)
+from `lineage-23.2`. It transfers the timed scene model and adopts the existing
+Android 17 lifecycle hooks rather than replacing the upstream UI classes.
+
+The SystemServer worker coalesces overlapping leases by strength and resumes
+the weaker lease when the stronger one ends. Only MSM8998 libperfmgr writes the
+shared uclamp and frequency nodes. Dragonite's light and heavy votes use existing
+1.1328 and 1.4976 GHz big-cluster floors; base clock ceilings, sustained mode,
+thermal limits and the existing GPU and DDR policy are retained. Dragonite reads
+policy0 and policy4 topology, then can temporarily narrow the active SystemUI
+or Quickstep main/RenderThread affinity to the eligible high-capacity CPUs.
+Ordinary app processes are not pinned by a launch request. ART's existing batch
+callback defers background dexopt during phone calls without adding another job.
+
+Inspect active leases with `adb shell dumpsys activity axdragonite`. Global
+settings `ax_dragonite_enabled`, `ax_dragonite_affinity`, and
+`ax_dexopt_guard_enabled` default to 1; a value of 0 disables the named feature.
+`ax_dragonite_realtime` defaults to 0. Setting it to 1 permits one 48 ms priority-1
+SCHED_RR request on the main thread per overlapping heavy UI lease window;
+leave it off until device testing confirms restore and RT behavior. Capture
+`AxDragonite level` and `AxDragonite leases` with the Perfetto `power` category.
+
+This does not import upstream's independent raw GPU/governor writers, alternate
+freezer/cpuset hierarchy, or SurfaceFlinger private transaction. Those need an
+explicit owner arbitration contract; the current HAL and CachedAppOptimizer
+remain authoritative. The port does not substitute Axion memory reclamation,
+compensate dexopt jobs, or Axion platform UI features for their uwuAOSP owners.
+
 ## Device picture
 
 ![Xiaomi Mi 6](http://i8.mifile.cn/a1/pms_1492571518.47778002!560x560.jpg "Xiaomi Mi 6 in black")
